@@ -1,0 +1,21 @@
+# Healthcare Triage MAS — Python dependencies
+# Python 3.10+ required (uses union types with | and dataclasses).
+#
+# ── Core simulation ───────────────────────────────────────────────────────────
+#   python simulation.py          # pure stdlib — works out of the box
+#
+# ── OpenAI integration (required for LLM-powered agents) ─────────────────────
+#   pip install openai python-dotenv --break-system-packages
+openai>=1.30.0
+python-dotenv>=1.0.0
+#
+# ── Interactive dashboard (optional) ─────────────────────────────────────────
+#   streamlit run dashboard.py
+streamlit>=1.28
+#
+# ── Production deployment additions ──────────────────────────────────────────
+#   pydantic>=2.0          # message schema validation
+#   opentelemetry-sdk      # distributed tracing
+#   confluent-kafka        # production event bus (Kafka)
+#   fastapi                # REST API for dashboard feeds
+#   prometheus-client      # metrics export

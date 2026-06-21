@@ -1,0 +1,146 @@
+<svg viewBox="0 0 780 540" xmlns="http://www.w3.org/2000/svg" font-family="Arial, sans-serif" font-size="12">
+  <title>Healthcare Triage MAS — Architecture Diagram</title>
+  <desc>Multi-agent system: Patient → IntakeAgent → Event Bus → RiskAgent → Specialists / HumanClinician / SchedulerAgent → AuditLog. TriageCoordinator supervises. Guardrails wrap all messages.</desc>
+
+  <rect width="780" height="540" fill="#F8FAFC" rx="8"/>
+  <text x="390" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="#1A2744">Healthcare Triage MAS — Architecture</text>
+
+  <!-- GUARDRAILS band -->
+  <rect x="14" y="42" width="752" height="38" rx="6" fill="#FFF3CD" stroke="#E6A817" stroke-width="1.2" stroke-dasharray="5,3"/>
+  <text x="24" y="57" font-size="10" font-weight="700" fill="#92620A">GUARDRAILS (all messages)</text>
+  <text x="24" y="72" font-size="10" fill="#92620A">PHI Encryption · Rate Limiter / Circuit Breaker · Schema Validator · Confidence Threshold Gate</text>
+
+  <!-- EVENT BUS -->
+  <rect x="270" y="238" width="240" height="46" rx="8" fill="#DBEAFE" stroke="#3B82F6" stroke-width="2"/>
+  <text x="390" y="257" text-anchor="middle" font-size="13" font-weight="700" fill="#1D4ED8">Event Bus</text>
+  <text x="390" y="275" text-anchor="middle" font-size="10" fill="#1D4ED8">Pub-Sub · idempotency · circuit breaker</text>
+
+  <!-- PATIENT ARRIVAL -->
+  <ellipse cx="390" cy="110" rx="60" ry="24" fill="#E2E8F0" stroke="#64748B" stroke-width="1.5"/>
+  <text x="390" y="115" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">Patient Arrives</text>
+
+  <!-- Patient → IntakeAgent -->
+  <line x1="390" y1="134" x2="390" y2="164" stroke="#64748B" stroke-width="1.5" marker-end="url(#a1)"/>
+
+  <!-- INTAKE AGENT -->
+  <rect x="305" y="164" width="170" height="44" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="390" y="182" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">IntakeAgent</text>
+  <text x="390" y="198" text-anchor="middle" font-size="10" fill="#475569">vitals · chief complaint · ICD-10</text>
+
+  <!-- Intake → Bus -->
+  <line x1="390" y1="208" x2="390" y2="238" stroke="#64748B" stroke-width="1.5" marker-end="url(#a1)"/>
+  <text x="406" y="228" font-size="9" fill="#64748B">INTAKE_COMPLETE</text>
+
+  <!-- Bus → RiskAgent -->
+  <line x1="390" y1="284" x2="390" y2="318" stroke="#64748B" stroke-width="1.5" marker-end="url(#a1)"/>
+
+  <!-- RISK AGENT -->
+  <rect x="305" y="318" width="170" height="44" rx="7" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1.5"/>
+  <text x="390" y="336" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">RiskAgent</text>
+  <text x="390" y="352" text-anchor="middle" font-size="10" fill="#475569">ESI scoring · confidence · routing</text>
+
+  <!-- RiskAgent → CardiacAgent -->
+  <line x1="305" y1="336" x2="184" y2="336" stroke="#64748B" stroke-width="1.5" marker-end="url(#a1)"/>
+  <text x="244" y="328" text-anchor="middle" font-size="9" fill="#64748B">cardiac</text>
+
+  <!-- RiskAgent → NeuroAgent -->
+  <line x1="305" y1="350" x2="184" y2="422" stroke="#64748B" stroke-width="1.5" marker-end="url(#a1)"/>
+  <text x="228" y="398" font-size="9" fill="#64748B">neuro</text>
+
+  <!-- RiskAgent → HumanClinician (ESI-1) -->
+  <line x1="475" y1="330" x2="594" y2="330" stroke="#DC2626" stroke-width="1.8" marker-end="url(#a2)" stroke-dasharray="5,3"/>
+  <text x="533" y="322" text-anchor="middle" font-size="9" fill="#DC2626">ESI-1 ESCALATION</text>
+
+  <!-- RiskAgent → Scheduler (ESI 3-5) -->
+  <line x1="390" y1="362" x2="390" y2="422" stroke="#64748B" stroke-width="1.5" marker-end="url(#a1)"/>
+  <text x="406" y="398" font-size="9" fill="#64748B">ESI 3–5</text>
+
+  <!-- CARDIAC SPECIALIST -->
+  <rect x="50" y="316" width="134" height="44" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="117" y="334" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">CardiacAgent</text>
+  <text x="117" y="350" text-anchor="middle" font-size="10" fill="#475569">ECG · STEMI · troponin</text>
+
+  <!-- NEURO SPECIALIST -->
+  <rect x="50" y="400" width="134" height="44" rx="7" fill="#DCFCE7" stroke="#16A34A" stroke-width="1.5"/>
+  <text x="117" y="418" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">NeuroAgent</text>
+  <text x="117" y="434" text-anchor="middle" font-size="10" fill="#475569">NIHSS · FAST · stroke</text>
+
+  <!-- Cardiac → Bus -->
+  <path d="M 184 336 Q 270 316 270 261" stroke="#64748B" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+  <text x="194" y="296" font-size="9" fill="#64748B">SPECIALIST_CONSULT</text>
+
+  <!-- Neuro → Bus -->
+  <path d="M 184 422 Q 270 390 270 284" stroke="#64748B" stroke-width="1.5" fill="none" marker-end="url(#a1)"/>
+
+  <!-- HUMAN CLINICIAN -->
+  <rect x="594" y="308" width="158" height="56" rx="7" fill="#FEE2E2" stroke="#DC2626" stroke-width="2"/>
+  <text x="673" y="328" text-anchor="middle" font-size="12" font-weight="700" fill="#1A2744">HumanClinician</text>
+  <text x="673" y="344" text-anchor="middle" font-size="10" fill="#475569">HITL · 10 min SLA</text>
+  <text x="673" y="358" text-anchor="middle" font-size="10" fill="#475569">approve · override · sign</text>
+
+  <!-- HumanClinician → Bus -->
+  <path d="M 594 334 Q 510 308 510 261" stroke="#DC2626" stroke-width="1.5" fill="none" marker-end="url(#a2)" stroke-dasharray="4,3"/>
+  <text x="545" y="292" font-size="9" fill="#DC2626">CLINICIAN_APPROVAL</text>
+
+  <!-- SCHEDULER AGENT -->
+  <rect x="305" y="422" width="170" height="44" rx="7" fill="#EDE9FE" stroke="#7C3AED" stroke-width="1.5"/>
+  <text x="390" y="440" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">SchedulerAgent</text>
+  <text x="390" y="456" text-anchor="middle" font-size="10" fill="#475569">Contract Net · room allocation</text>
+
+  <!-- Scheduler → Bus (sub line) -->
+  <line x1="390" y1="284" x2="390" y2="422" stroke="#7C3AED" stroke-width="1.2" stroke-dasharray="4,3"/>
+  <!-- Scheduler → CARE_PATHWAY -->
+  <path d="M 475 432 Q 560 432 560 261" stroke="#7C3AED" stroke-width="1.5" fill="none" marker-end="url(#a3)"/>
+  <text x="546" y="382" font-size="9" fill="#7C3AED">CARE_PATHWAY</text>
+
+  <!-- TRIAGE COORDINATOR -->
+  <rect x="594" y="196" width="158" height="48" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5" stroke-dasharray="6,3"/>
+  <text x="673" y="216" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">TriageCoordinator</text>
+  <text x="673" y="232" text-anchor="middle" font-size="10" fill="#475569">supervisor · timeout · routing</text>
+
+  <!-- Coordinator ↔ Bus -->
+  <line x1="594" y1="220" x2="510" y2="252" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#a4)"/>
+  <!-- Coordinator → HumanClinician -->
+  <line x1="673" y1="244" x2="673" y2="308" stroke="#DC2626" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#a2)"/>
+  <text x="684" y="282" font-size="9" fill="#DC2626">TIMEOUT</text>
+
+  <!-- AUDIT LOG -->
+  <rect x="50" y="490" width="144" height="38" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="122" y="506" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">Audit Log</text>
+  <text x="122" y="520" text-anchor="middle" font-size="10" fill="#475569">Merkle chain · immutable</text>
+
+  <!-- Bus → AuditLog -->
+  <path d="M 270 268 Q 122 268 122 490" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3" fill="none" marker-end="url(#a4)"/>
+  <text x="82" y="388" font-size="9" fill="#94A3B8">all msgs</text>
+
+  <!-- OBSERVABILITY -->
+  <rect x="218" y="490" width="144" height="38" rx="7" fill="#F1F5F9" stroke="#94A3B8" stroke-width="1.5"/>
+  <text x="290" y="506" text-anchor="middle" font-size="12" font-weight="600" fill="#1A2744">Observability</text>
+  <text x="290" y="520" text-anchor="middle" font-size="10" fill="#475569">metrics · traces · SLOs</text>
+
+  <!-- Bus → Observability -->
+  <line x1="310" y1="264" x2="290" y2="490" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,3" marker-end="url(#a4)"/>
+
+  <!-- LEGEND -->
+  <rect x="386" y="488" width="378" height="40" rx="6" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="1"/>
+  <line x1="396" y1="504" x2="418" y2="504" stroke="#64748B" stroke-width="1.5" marker-end="url(#a1)"/>
+  <text x="422" y="508" font-size="9" fill="#475569">message flow</text>
+  <line x1="494" y1="504" x2="516" y2="504" stroke="#DC2626" stroke-width="1.5" stroke-dasharray="4,2" marker-end="url(#a2)"/>
+  <text x="520" y="508" font-size="9" fill="#475569">escalation / HITL</text>
+  <line x1="608" y1="504" x2="630" y2="504" stroke="#94A3B8" stroke-width="1.2" stroke-dasharray="4,2" marker-end="url(#a4)"/>
+  <text x="634" y="508" font-size="9" fill="#475569">monitoring</text>
+  <line x1="396" y1="522" x2="418" y2="522" stroke="#7C3AED" stroke-width="1.5" marker-end="url(#a3)"/>
+  <text x="422" y="526" font-size="9" fill="#475569">scheduling</text>
+  <rect x="494" y="515" width="12" height="12" rx="2" fill="#DCFCE7" stroke="#16A34A" stroke-width="1"/>
+  <text x="510" y="526" font-size="9" fill="#475569">specialist agents</text>
+  <rect x="606" y="515" width="12" height="12" rx="2" fill="#FEF9C3" stroke="#CA8A04" stroke-width="1"/>
+  <text x="622" y="526" font-size="9" fill="#475569">risk / intake</text>
+
+  <!-- ARROWHEAD DEFS -->
+  <defs>
+    <marker id="a1" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#64748B"/></marker>
+    <marker id="a2" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#DC2626"/></marker>
+    <marker id="a3" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#7C3AED"/></marker>
+    <marker id="a4" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 Z" fill="#94A3B8"/></marker>
+  </defs>
+</svg>
